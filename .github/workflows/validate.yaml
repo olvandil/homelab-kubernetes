@@ -1,0 +1,42 @@
+name: Validate GitOps
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned render tools
+        env:
+          KUBECTL: v1.36.2
+          HELM: v4.2.2
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          url="https://dl.k8s.io/release/$KUBECTL/bin/linux/amd64/kubectl"
+          curl -fsSL --retry 3 "$url" -o kubectl
+          curl -fsSL --retry 3 "$url.sha256" -o kubectl.sha256
+          echo "$(cat kubectl.sha256)  kubectl" | sha256sum -c -
+          chmod +x kubectl
+          archive="helm-$HELM-linux-amd64.tar.gz"
+          curl -fsSL --retry 3 "https://get.helm.sh/$archive" -o "$archive"
+          curl -fsSL --retry 3 "https://get.helm.sh/$archive.sha256sum" -o helm.sum
+          sha256sum -c helm.sum
+          tar -xzf "$archive" linux-amd64/helm
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/linux-amd64" >> "$GITHUB_PATH"
+          python3 -m venv venv
+          venv/bin/pip install PyYAML==6.0.2
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Render and check each source
+        run: python scripts/validate.py
