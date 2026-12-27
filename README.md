@@ -163,10 +163,11 @@ management is being developed.
 ## Local validation
 
 Run `python scripts/validate.py` from the repository root with Python 3.12,
-PyYAML 6.0.2, kubectl v1.36.2 and Helm v4.2.2. GitHub Actions runs the same
+dependencies from `pip install -r scripts/requirements.txt`, kubectl v1.36.2 and Helm v4.2.2. GitHub Actions runs the same
 check for pull requests and pushes to main. No cluster credentials are required.
 The script downloads charts in temporary directories, checks Application labels,
 detects duplicate rendered identities and checks monitoring CRD ownership.
-The current floating ExternalDNS source is tested at chart 1.24.0. Review this
-baseline if the resolved version changes. These checks do not validate API
-schemas or runtime readiness. Review changes before merging to watched main.
+CI requires exact chart versions and Git revision `main`. It validates built-in
+resources against strict Kubernetes 1.35 schemas. Argo CD, cert-manager and
+monitoring custom resources have separate APIs and are excluded from schema
+checks. Review chart compatibility and runtime readiness before rollout.

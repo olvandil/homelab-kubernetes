@@ -36,7 +36,9 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
           echo "$RUNNER_TEMP/linux-amd64" >> "$GITHUB_PATH"
           python3 -m venv venv
-          venv/bin/pip install PyYAML==6.0.2
+          venv/bin/pip install -r "$GITHUB_WORKSPACE/scripts/requirements.txt"
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - name: Render and check each source
-        run: python scripts/validate.py
+        run: |
+          python -B -m unittest discover -s scripts
+          python scripts/validate.py

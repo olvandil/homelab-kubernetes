@@ -14,7 +14,7 @@ spec:
 
   source:
     repoURL: https://github.com/olvandil/homelab-kubernetes.git
-    targetRevision: HEAD
+    targetRevision: main
     path: platform/observability/prometheus
 
   destination:

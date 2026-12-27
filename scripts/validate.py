@@ -1,11 +1,37 @@
 """Render independent Argo sources in clean temporary directories, without cluster access."""
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import tempfile
-
+import kubernetes_validate
 import yaml
+
+
+class ManifestLoader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):
+    # CRD enums can contain a literal equals sign. Keep normal scalar typing.
+    yaml_implicit_resolvers = {
+        key: entries for key, entries in yaml.SafeLoader.yaml_implicit_resolvers.items()
+        if key != "="
+    }
+
+
+def check_schema(obj):
+    group = obj["apiVersion"].split("/")[0]
+    if group in {"argoproj.io", "cert-manager.io", "monitoring.coreos.com"}:
+        return
+    kubernetes_validate.validate(obj, "1.35.0", strict=True)
+
+
+def check_version(source):
+    if "chart" in source or "version" in source:
+        version = source.get("targetRevision", source.get("version", ""))
+        if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", str(version)):
+            raise ValueError(f"Expected exact chart version, got {version}")
+    elif source.get("targetRevision") != "main":
+        raise ValueError("Git sources must track main")
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPO = "https://github.com/olvandil/homelab-kubernetes.git"
@@ -21,7 +47,10 @@ EXPECTED = {
 
 def render(*args):
     output = subprocess.check_output(args)
-    return [obj for obj in yaml.load_all(output, Loader=getattr(yaml, "CBaseLoader", yaml.BaseLoader)) if obj]
+    objects = [obj for obj in yaml.load_all(output, Loader=ManifestLoader) if obj]
+    for obj in objects:
+        check_schema(obj)
+    return objects
 
 
 def check_labels(meta, category, layer):
@@ -47,8 +76,14 @@ def validate(root):
                 raise ValueError(f"Duplicate {key} in {owner} and {owners[key]}")
             owners[key] = owner
             if obj["kind"] == "Application":
+                spec = obj["spec"]
+                for source in spec.get("sources") or [spec["source"]]:
+                    check_version(source)
                 apps[meta["name"]] = obj
             if obj["kind"] == "ApplicationSet":
+                check_version(obj["spec"]["template"]["spec"]["source"])
+                for generator in obj["spec"]["generators"]:
+                    check_version({"targetRevision": generator["git"]["revision"]})
                 template.append(obj["spec"]["template"]["metadata"])
             if obj["kind"] == "CustomResourceDefinition" and meta["name"].endswith(".monitoring.coreos.com") and owner != "prometheus-operator-crds":
                 raise ValueError("Monitoring CRDs must have a dedicated owner")
@@ -56,6 +91,9 @@ def validate(root):
     def build(path):
         return render("kubectl", "kustomize", str(root / path), "--enable-helm")
 
+    for path in root.rglob("kustomization.yaml"):
+        for chart in yaml.safe_load(path.read_bytes()).get("helmCharts", []):
+            check_version({"version": chart.get("version")})
     record("homelab", build("bootstrap/argocd"))
     record("platform", build(apps["platform"]["spec"]["source"]["path"]))
     if set(apps) != EXPECTED.keys() or len(template) != 1:
@@ -72,9 +110,7 @@ def validate(root):
             record(name, build(source["path"]))
             continue
         version = str(source["targetRevision"])
-        if name == "external-dns" and version == "1.*":
-            # Validate the observed release while the live source still floats.
-            version = "1.24.0"
+
         args = ["helm", "template", name, source["chart"], "--repo", source["repoURL"],
                 "--version", version, "--include-crds"]
         if "namespace" in spec["destination"]:

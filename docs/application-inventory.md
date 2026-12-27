@@ -7,7 +7,7 @@ Projects govern permissions. A category has no effect on network access.
 |---|---|---|---|
 | homelab | bootstrap | bootstrap | `bootstrap/argocd` declares itself, platform, both custom projects, the workload generator and `argocd-cm` |
 | platform | bootstrap | platform | `platform/` declares four child Applications, Grafana, the issuer, Argo CD server parameters, and Argo CD and Longhorn ingress and certificates |
-| external-dns | networking | platform | ExternalDNS chart `1.*` with Git values from `platform/external-dns/` |
+| external-dns | networking | platform | ExternalDNS chart `1.24.0` with Git values from `platform/external-dns/` |
 | longhorn | storage | platform | Longhorn chart `1.12.0` with Git values from `platform/longhorn/` |
 | prometheus-operator-crds | observability | platform | Chart `30.0.0` supplies monitoring APIs without automated pruning |
 | prometheus-stack | observability | platform | `platform/observability/prometheus/` renders chart `87.3.0` and the monitoring namespace |
