@@ -3,6 +3,10 @@ kind: Application
 metadata:
   name: external-dns
   namespace: argocd
+  labels:
+    homelab.watworld.uk/category: networking
+    homelab.watworld.uk/layer: platform
+    app.kubernetes.io/part-of: homelab
 spec:
   project: platform
   sources:

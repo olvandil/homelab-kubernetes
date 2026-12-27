@@ -91,12 +91,12 @@ The migration from the existing infrastructure is intentionally gradual.
 
 Current production services continue to use Nginx Proxy Manager.
 
-New Kubernetes applications are migrated individually by:
+The following is the target migration sequence. The current controller watches eligible Ingress resources across the managed domain with sync deletion enabled. It has no explicit publication gate. Before creating private routes, review the controller scope, export owned records and verify the proposed changes will preserve existing names.
 
 1. Deploying the application to Kubernetes.
 2. Creating an internal Unbound override pointing to Traefik.
 3. Verifying functionality.
-4. Allowing ExternalDNS to manage the public Cloudflare record.
+4. Keeping the service private unless a public route and DNS record are explicitly approved.
 5. Retiring the previous Nginx Proxy Manager configuration.
 
 This approach minimises disruption while allowing both platforms to coexist during the migration.
@@ -106,6 +106,6 @@ This approach minimises disruption while allowing both platforms to coexist duri
 ## Future Improvements
 
 - Automate Kubernetes secrets using SOPS or External Secrets Operator.
-- Investigate automation of internal DNS.
+- Keep existing overrides until the internal wildcard reaches a tested ingress VIP. Verify routing, access and TLS before switching names. Preserve Cloudflare DNS-01 during ExternalDNS retirement.
 - Introduce a highly available ingress endpoint using a dedicated virtual IP.
 - Remove Nginx Proxy Manager once all applications have migrated to Kubernetes.

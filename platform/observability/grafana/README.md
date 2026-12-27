@@ -6,13 +6,13 @@ Grafana provides visualisation, dashboards and alerting for the homelab Kubernet
 
 It is deployed via Helm, rendered using Kustomize with Helm support, and managed through ArgoCD using GitOps.
 
-Grafana uses Longhorn for persistent storage and is exposed externally through Traefik with TLS certificates managed by cert-manager.
+Grafana uses Longhorn for persistent storage and is routed through Traefik with TLS certificates managed by cert-manager.
 
 ---
 
 ## Deployment
 
-This application is managed by the ApplicationSet under `applications/`.
+The `platform` Application includes this directory via `platform/observability/kustomization.yaml`. It owns the chart resources, PVC, ingress and cluster RBAC. Create the namespace and admin Secret before initial reconciliation.
 
 The Grafana Helm chart is rendered using Kustomize:
 
@@ -77,7 +77,7 @@ TLS:
 
 ## Future Improvements
 
-- Deploy Prometheus as the primary data source.
+- Verify the default Prometheus datasource provisioned by `values.yaml` after upgrades.
 - Import Kubernetes monitoring dashboards.
 - Configure alerting.
 - Manage secrets using SOPS + age.

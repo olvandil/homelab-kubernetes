@@ -69,6 +69,13 @@ The `platform/` directory currently contains configuration for:
 - Longhorn
 - Observability
 
+## Application ownership
+
+See the [Application inventory](docs/application-inventory.md) for the six
+Applications, label filters and installation prerequisites. The root configures
+an existing Argo CD installation. k3s supplies Traefik and a separate Helm
+release supplies cert-manager.
+
 ## GitOps Workflow
 
 1. Platform configuration is changed in Git.
@@ -93,8 +100,8 @@ OPNsense.
 
 Future work will evaluate:
 
-- A wildcard internal DNS record targeting a highly available ingress VIP
-- Automated internal DNS registration through OPNsense
+- Moving applications to the existing internal wildcard once the ingress VIP is operational
+- Retiring public ExternalDNS records for private services after verification
 - Integration between internal DNS, HAProxy and Kubernetes ingress
 
 The final approach will be selected as the highly available ingress design

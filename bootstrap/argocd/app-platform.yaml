@@ -3,6 +3,10 @@ kind: Application
 metadata:
   name: platform
   namespace: argocd
+  labels:
+    homelab.watworld.uk/category: bootstrap
+    homelab.watworld.uk/layer: platform
+    app.kubernetes.io/part-of: homelab
 spec:
   project: platform
   source:

@@ -3,6 +3,10 @@ kind: Application
 metadata:
   name: longhorn
   namespace: argocd
+  labels:
+    homelab.watworld.uk/category: storage
+    homelab.watworld.uk/layer: platform
+    app.kubernetes.io/part-of: homelab
 spec:
   project: platform
 

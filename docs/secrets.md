@@ -24,7 +24,7 @@ This provides a simple starting point while the platform is being established.
 
 Examples include:
 
-- `cert-manager-cloudflare-api-token`
+- `cloudflare-api-token-secret`
 - `external-dns-cloudflare-api-token`
 
 Secrets are stored within the namespace of the component that requires them.
@@ -33,10 +33,13 @@ For example:
 
 | Namespace | Secret | Purpose |
 |-----------|--------|---------|
-| `cert-manager` | `cert-manager-cloudflare-api-token` | ACME DNS-01 challenges |
+| `cert-manager` | `cloudflare-api-token-secret` | ACME DNS-01 challenges |
 | `external-dns` | `external-dns-cloudflare-api-token` | Cloudflare DNS management |
+| `grafana` | `grafana-admin-secret` | Grafana administrator |
 
----
+Both Cloudflare references use the key `api-token`. Grafana expects
+`admin-user` and `admin-password`. Preserve the issuer credential when
+retiring ExternalDNS. cert-manager manages the ACME account and TLS Secrets.
 
 ## Design Principles
 
@@ -66,19 +69,10 @@ This will allow encrypted secrets to be stored alongside application and platfor
 The desired deployment workflow is:
 
 ```text
-Git
-    │
-    ▼
-ArgoCD
-    │
-    ▼
-Encrypted Secret
-    │
-    ▼
-Kubernetes Secret
-    │
-    ▼
-Application
+Git (encrypted Secret)
+    -> Argo CD rendering with approved decryption integration
+    -> Kubernetes Secret
+    -> Application
 ```
 
 This ensures a fully declarative deployment process while maintaining the confidentiality of sensitive data.

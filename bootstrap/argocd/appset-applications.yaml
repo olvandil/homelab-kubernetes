@@ -14,6 +14,10 @@ spec:
   template:
     metadata:
       name: '{{path.basename}}'
+      labels:
+        homelab.watworld.uk/category: workloads
+        homelab.watworld.uk/layer: applications
+        app.kubernetes.io/part-of: homelab
     spec:
       project: applications
       source:

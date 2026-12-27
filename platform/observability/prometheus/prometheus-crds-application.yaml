@@ -3,6 +3,10 @@ kind: Application
 metadata:
   name: prometheus-operator-crds
   namespace: argocd
+  labels:
+    homelab.watworld.uk/category: observability
+    homelab.watworld.uk/layer: platform
+    app.kubernetes.io/part-of: homelab
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
 spec:

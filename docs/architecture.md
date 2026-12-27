@@ -30,10 +30,26 @@ The cluster follows a GitOps model using ArgoCD.
 ## GitOps Flow
 
 ```text
-GitHub
-  ↓
-ArgoCD
-  ↓
-Kubernetes
-  ↓
-Traefik / cert-manager / ExternalDNS
+homelab
+  bootstrap configuration and projects
+  platform
+    external-dns
+    longhorn
+    prometheus-operator-crds
+    prometheus-stack
+    Grafana resources, issuer and ingress configuration
+  applications (ApplicationSet)
+    one Application per applications/* directory
+```
+
+See the [Application inventory](application-inventory.md) for ownership and
+bootstrap dependencies. Terraform provisions machines. The planned Ansible
+workflow will prepare hosts, bootstrap k3s and install Argo CD before handing
+reconciliation to the root Application.
+
+## Ingress
+
+Existing service names remain in place during migration. The target is a
+private wildcard pointing to a floating address managed by Keepalived on two
+HAProxy hosts. HAProxy forwards to worker Traefik endpoints. Public access
+requires separate review. See [DNS and ingress](dns-and-ingress.md).
