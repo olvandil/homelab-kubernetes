@@ -8,3 +8,4 @@ resources:
   - project-platform.yaml
   - project-applications.yaml
   - argocd-cm.yaml
+  - server

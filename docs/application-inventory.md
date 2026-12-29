@@ -5,8 +5,8 @@ Projects govern permissions. A category has no effect on network access.
 
 | Application | Category | Layer | Source and ownership |
 |---|---|---|---|
-| homelab | bootstrap | bootstrap | `bootstrap/argocd` declares itself, platform, both custom projects, the workload generator and `argocd-cm` |
-| platform | bootstrap | platform | `platform/` declares four child Applications, Argo CD server parameters, and Argo CD ingress and certificate |
+| homelab | bootstrap | bootstrap | `bootstrap/argocd` declares itself, platform, both custom projects, the workload generator, `argocd-cm`, server parameters, ingress and certificate |
+| platform | bootstrap | platform | `platform/` declares four child Applications |
 | cert-manager | security | platform | `platform/cert-manager/` renders the pinned chart, six protected CRDs and ClusterIssuer |
 | grafana | observability | platform | `platform/observability/grafana/` renders chart `12.7.1`, its PVC, ingress and RBAC |
 | longhorn | storage | platform | Longhorn chart `1.12.0` with Git values, ingress and certificate from `platform/longhorn/` |
@@ -29,6 +29,11 @@ renaming or removing any discovered directory.
 1. Verify k3s Traefik and Argo CD with Kustomize Helm support. Prepare the
    [cert-manager prerequisites](../platform/cert-manager/README.md) before
    certificate consumers. Child Application waves alone cannot ensure readiness.
+   The root now includes a Certificate in `bootstrap/argocd/server/`. On a
+   blank cluster, stage the platform project and cert-manager Application
+   with Helm rendering enabled before reconciling the full root. Wait for the
+   certificate API, webhook and issuer. Test this sequence on a disposable
+   cluster before relying on it. Keep direct Kubernetes access for recovery.
 2. Prepare the Grafana namespace and [manual credentials](secrets.md).
    Longhorn creates its namespace via CreateNamespace. Its Git source supplies both
    chart values and a Kustomize overlay for ingress and TLS. The parent declares

@@ -122,6 +122,11 @@ def validate(root):
             check_version({"version": chart.get("version")})
     record("homelab", build("bootstrap/argocd"))
     record("platform", build(apps["platform"]["spec"]["source"]["path"]))
+    for group, kind, name in (("v1", "ConfigMap", "argocd-cmd-params-cm"),
+                              ("networking.k8s.io", "Ingress", "argocd-server"),
+                              ("cert-manager.io", "Certificate", "argocd")):
+        if owners.get((group, kind, "argocd", name)) != "homelab":
+            raise ValueError(f"Bootstrap must own {kind}/{name}")
     if set(apps) != EXPECTED.keys() or len(template) != 1:
         raise ValueError("Review the Application inventory")
     check_labels(template[0], "workloads", "applications")
