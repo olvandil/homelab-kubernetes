@@ -1,21 +1,20 @@
 # Argo CD application inventory
 
-The six Applications below are declared in Git. Labels support filtering.
+The five Applications below are declared in Git. Labels support filtering.
 Projects govern permissions. A category has no effect on network access.
 
 | Application | Category | Layer | Source and ownership |
 |---|---|---|---|
 | homelab | bootstrap | bootstrap | `bootstrap/argocd` declares itself, platform, both custom projects, the workload generator and `argocd-cm` |
-| platform | bootstrap | platform | `platform/` declares four child Applications, Grafana, the issuer, Argo CD server parameters, and Argo CD and Longhorn ingress and certificates |
-| external-dns | networking | platform | ExternalDNS chart `1.24.0` with Git values from `platform/external-dns/` |
+| platform | bootstrap | platform | `platform/` declares three child Applications, Grafana, the issuer, Argo CD server parameters, and Argo CD and Longhorn ingress and certificates |
 | longhorn | storage | platform | Longhorn chart `1.12.0` with Git values from `platform/longhorn/` |
 | prometheus-operator-crds | observability | platform | Chart `30.0.0` supplies monitoring APIs without automated pruning |
 | prometheus-stack | observability | platform | `platform/observability/prometheus/` renders chart `87.3.0` and the monitoring namespace |
 
 Filter Applications using `homelab.watworld.uk/category=observability` for
 the two monitoring Applications. Find Grafana in the platform resource tree.
-Use `homelab.watworld.uk/layer=platform` for the parent and its four children.
-All six share `app.kubernetes.io/part-of=homelab`.
+Use `homelab.watworld.uk/layer=platform` for the parent and its three children.
+All five share `app.kubernetes.io/part-of=homelab`.
 
 The root uses the default project. Platform and its children use the platform
 project. The applications ApplicationSet generates workload Applications in
@@ -38,6 +37,6 @@ renaming or removing any discovered directory.
    Preserve its PVC and cluster RBAC. Require tested recovery before any transfer.
 
 Before publishing metadata changes, compare Application specs with the previous
-revision. After approved reconciliation, verify six healthy, synced Applications,
+revision. After approved reconciliation, verify five healthy, synced Applications,
 the filters above and unchanged PVC identities. Revert only the label additions
 if needed. Keep sync policy and resource ownership unchanged.

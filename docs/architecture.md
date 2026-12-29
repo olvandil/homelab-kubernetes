@@ -15,7 +15,6 @@ The cluster follows a GitOps model using ArgoCD.
 | GitOps reconciliation | ArgoCD |
 | Ingress routing | Traefik |
 | TLS certificates | cert-manager |
-| Public DNS automation | ExternalDNS |
 | DNS provider | Cloudflare |
 | Internal DNS | OPNsense Unbound |
 
@@ -33,7 +32,6 @@ The cluster follows a GitOps model using ArgoCD.
 homelab
   bootstrap configuration and projects
   platform
-    external-dns
     longhorn
     prometheus-operator-crds
     prometheus-stack

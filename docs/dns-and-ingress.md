@@ -4,7 +4,7 @@
 
 The homelab uses separate solutions for public and internal DNS to allow a gradual migration from the existing infrastructure.
 
-Public DNS is managed automatically by ExternalDNS and Cloudflare.
+Public DNS changes require explicit approval.
 
 Internal DNS is currently managed manually by Unbound on OPNsense.
 
@@ -16,17 +16,7 @@ This allows existing services hosted behind Nginx Proxy Manager to continue oper
 
 Public DNS is hosted by Cloudflare.
 
-ExternalDNS monitors Kubernetes Ingress resources and automatically creates, updates and removes DNS records.
-
-```
-Ingress
-    │
-    ▼
-ExternalDNS
-    │
-    ▼
-Cloudflare
-```
+Ingress resources do not publish public addresses. Cloudflare DNS-01 challenges remain automated by cert-manager.
 
 ### Managed Domain
 
@@ -45,7 +35,7 @@ Example:
 | Hostname | Destination |
 |----------|-------------|
 | argocd.watworld.uk | Traefik |
-| nginx-test.watworld.uk | Traefik |
+| grafana.watworld.uk | Traefik |
 
 Existing applications continue to resolve to Nginx Proxy Manager until they are migrated.
 
@@ -91,7 +81,7 @@ The migration from the existing infrastructure is intentionally gradual.
 
 Current production services continue to use Nginx Proxy Manager.
 
-The following is the target migration sequence. The current controller watches eligible Ingress resources across the managed domain with sync deletion enabled. It has no explicit publication gate. Before creating private routes, review the controller scope, export owned records and verify the proposed changes will preserve existing names.
+The target migration sequence is as follows.
 
 1. Deploying the application to Kubernetes.
 2. Creating an internal Unbound override pointing to Traefik.
@@ -106,6 +96,6 @@ This approach minimises disruption while allowing both platforms to coexist duri
 ## Future Improvements
 
 - Automate Kubernetes secrets using SOPS or External Secrets Operator.
-- Keep existing overrides until the internal wildcard reaches a tested ingress VIP. Verify routing, access and TLS before switching names. Preserve Cloudflare DNS-01 during ExternalDNS retirement.
+- Keep existing overrides until the internal wildcard reaches a tested ingress VIP. Verify routing, access and TLS before switching names. Preserve Cloudflare DNS-01.
 - Introduce a highly available ingress endpoint using a dedicated virtual IP.
 - Remove Nginx Proxy Manager once all applications have migrated to Kubernetes.

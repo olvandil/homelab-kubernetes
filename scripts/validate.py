@@ -40,7 +40,7 @@ LAYER = "homelab.watworld.uk/layer"
 PART = "app.kubernetes.io/part-of"
 EXPECTED = {
     "homelab": "bootstrap", "platform": "bootstrap", "longhorn": "storage",
-    "external-dns": "networking", "prometheus-stack": "observability",
+    "prometheus-stack": "observability",
     "prometheus-operator-crds": "observability",
 }
 

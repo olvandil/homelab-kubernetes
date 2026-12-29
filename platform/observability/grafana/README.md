@@ -65,7 +65,7 @@ Internal URL:
 
 DNS:
 
-- Public DNS managed by ExternalDNS / Cloudflare
+- Private DNS via OPNsense Unbound
 - Internal DNS currently provided by an Unbound override
 
 TLS:

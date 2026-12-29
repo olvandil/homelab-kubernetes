@@ -25,7 +25,6 @@ This provides a simple starting point while the platform is being established.
 Examples include:
 
 - `cloudflare-api-token-secret`
-- `external-dns-cloudflare-api-token`
 
 Secrets are stored within the namespace of the component that requires them.
 
@@ -34,12 +33,10 @@ For example:
 | Namespace | Secret | Purpose |
 |-----------|--------|---------|
 | `cert-manager` | `cloudflare-api-token-secret` | ACME DNS-01 challenges |
-| `external-dns` | `external-dns-cloudflare-api-token` | Cloudflare DNS management |
 | `grafana` | `grafana-admin-secret` | Grafana administrator |
 
-Both Cloudflare references use the key `api-token`. Grafana expects
-`admin-user` and `admin-password`. Preserve the issuer credential when
-retiring ExternalDNS. cert-manager manages the ACME account and TLS Secrets.
+The cert-manager Cloudflare Secret uses the key `api-token`. Grafana expects
+`admin-user` and `admin-password`. cert-manager manages the ACME account and TLS Secrets.
 
 ## Design Principles
 

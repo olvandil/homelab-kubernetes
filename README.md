@@ -16,7 +16,6 @@ The platform currently includes:
 - Argo CD for GitOps reconciliation
 - Traefik for Kubernetes ingress
 - cert-manager for automated TLS certificate management
-- ExternalDNS for public DNS automation through Cloudflare
 - Longhorn for distributed persistent storage
 - Prometheus and Grafana for platform observability
 - OPNsense Unbound for internal DNS resolution
@@ -39,12 +38,11 @@ Kubernetes / k3s
    |
    +-- Traefik
    +-- cert-manager
-   +-- ExternalDNS
    +-- Longhorn
    +-- Prometheus / Grafana
 ```
 
-Public DNS records are currently managed by ExternalDNS through Cloudflare.
+Cloudflare hosts public DNS. Kubernetes Ingress resources do not publish DNS records.
 
 Internal DNS is provided by Unbound on OPNsense, with static host overrides
 used to direct internal application traffic to Kubernetes ingress.
@@ -65,7 +63,6 @@ The `platform/` directory currently contains configuration for:
 
 - Argo CD
 - Cluster issuers
-- ExternalDNS
 - Longhorn
 - Observability
 
@@ -92,16 +89,12 @@ Traefik provides hostname-based routing to Kubernetes services.
 cert-manager uses a Cloudflare DNS-01 ClusterIssuer to request and renew TLS
 certificates automatically.
 
-ExternalDNS monitors Kubernetes ingress resources and manages the
-corresponding public DNS records in Cloudflare.
-
 Internal DNS is currently managed through static Unbound overrides on
 OPNsense.
 
 Future work will evaluate:
 
 - Moving applications to the existing internal wildcard once the ingress VIP is operational
-- Retiring public ExternalDNS records for private services after verification
 - Integration between internal DNS, HAProxy and Kubernetes ingress
 
 The final approach will be selected as the highly available ingress design
@@ -132,7 +125,6 @@ direction.
 - Argo CD bootstrap and GitOps reconciliation
 - Traefik ingress
 - Automated TLS with cert-manager and Cloudflare DNS-01
-- Public DNS automation with ExternalDNS and Cloudflare
 - Longhorn persistent storage
 - Prometheus and Grafana observability
 - Internal DNS resolution through OPNsense Unbound
