@@ -2,7 +2,7 @@
 
 This application deploys kube-prometheus-stack using Kustomize Helm rendering.
 
-Embedded Grafana is disabled. The parent `platform` Application renders `platform/observability/grafana` separately.
+Embedded Grafana is disabled. The `grafana` Application renders `platform/observability/grafana` separately.
 
 ## Components
 

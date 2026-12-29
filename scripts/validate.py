@@ -40,7 +40,7 @@ LAYER = "homelab.watworld.uk/layer"
 PART = "app.kubernetes.io/part-of"
 EXPECTED = {
     "homelab": "bootstrap", "platform": "bootstrap", "longhorn": "storage",
-    "prometheus-stack": "observability",
+    "grafana": "observability", "prometheus-stack": "observability",
 }
 
 
@@ -137,6 +137,8 @@ def validate(root):
             # Compare the transferred monitor against the same pinned chart.
             expected_monitor = [obj for obj in render(*args, "--set", "metrics.serviceMonitor.enabled=true")
                                 if obj["kind"] == "ServiceMonitor"]
+    if owners.get(("v1", "PersistentVolumeClaim", "grafana", "grafana")) != "grafana":
+        raise ValueError("The Grafana Application must own its existing PVC")
     if len(monitoring_crds) != 10:
         raise ValueError("Review the monitoring CRD inventory")
     if len(monitors) != 1 or monitors != expected_monitor:
