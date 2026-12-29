@@ -13,6 +13,7 @@ persistence:
 
 metrics:
   serviceMonitor:
-    enabled: true
+    # prometheus-stack owns the ServiceMonitor so storage can bootstrap first.
+    enabled: false
     additionalLabels:
       release: prometheus

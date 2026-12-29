@@ -41,7 +41,6 @@ PART = "app.kubernetes.io/part-of"
 EXPECTED = {
     "homelab": "bootstrap", "platform": "bootstrap", "longhorn": "storage",
     "prometheus-stack": "observability",
-    "prometheus-operator-crds": "observability",
 }
 
 
@@ -61,6 +60,9 @@ def check_labels(meta, category, layer):
 
 def validate(root):
     owners = {}
+    monitoring_crds = set()
+    monitors = []
+    expected_monitor = []
     apps = {}
     template = []
 
@@ -85,8 +87,18 @@ def validate(root):
                 for generator in obj["spec"]["generators"]:
                     check_version({"targetRevision": generator["git"]["revision"]})
                 template.append(obj["spec"]["template"]["metadata"])
-            if obj["kind"] == "CustomResourceDefinition" and meta["name"].endswith(".monitoring.coreos.com") and owner != "prometheus-operator-crds":
-                raise ValueError("Monitoring CRDs must have a dedicated owner")
+            if obj["kind"] == "CustomResourceDefinition" and meta["name"].endswith(".monitoring.coreos.com"):
+                annotations = meta.get("annotations", {})
+                options = set(annotations.get("argocd.argoproj.io/sync-options", "").split(","))
+                if (owner != "prometheus-stack" or
+                        annotations.get("argocd.argoproj.io/sync-wave") != "-2" or
+                        not {"Prune=false", "Delete=false"} <= options):
+                    raise ValueError(f"Check monitoring CRD ownership and protection: {key}")
+                monitoring_crds.add(meta["name"])
+            if obj["kind"] == "ServiceMonitor" and meta["name"] == "longhorn-prometheus-servicemonitor":
+                if owner != "prometheus-stack":
+                    raise ValueError("Longhorn monitoring must be owned by prometheus-stack")
+                monitors.append(obj)
 
     def build(path):
         return render("kubectl", "kustomize", str(root / path), "--enable-helm")
@@ -119,7 +131,16 @@ def validate(root):
             if not path.startswith("$values/") or not any(s.get("ref") == "values" and s["repoURL"] == REPO for s in sources):
                 raise ValueError("Check Helm value source")
             args.extend(["-f", str(root / path.removeprefix("$values/"))])
-        record(name, render(*args))
+        rendered = render(*args)
+        record(name, rendered)
+        if name == "longhorn":
+            # Compare the transferred monitor against the same pinned chart.
+            expected_monitor = [obj for obj in render(*args, "--set", "metrics.serviceMonitor.enabled=true")
+                                if obj["kind"] == "ServiceMonitor"]
+    if len(monitoring_crds) != 10:
+        raise ValueError("Review the monitoring CRD inventory")
+    if len(monitors) != 1 or monitors != expected_monitor:
+        raise ValueError("Longhorn ServiceMonitor differs from the pinned chart")
     for path in sorted((root / "applications").glob("*")):
         if path.is_dir() and not path.name.startswith("."):
             record(path.name, build(path))

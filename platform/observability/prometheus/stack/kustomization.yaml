@@ -1,0 +1,33 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: monitoring
+
+resources:
+  - namespace.yaml
+
+helmCharts:
+  - name: kube-prometheus-stack
+    repo: https://prometheus-community.github.io/helm-charts
+    version: 87.3.0
+    releaseName: prometheus
+    namespace: monitoring
+    includeCRDs: false
+    valuesFile: values.yaml
+  - name: prometheus-operator-crds
+    repo: https://prometheus-community.github.io/helm-charts
+    version: 30.0.0
+    releaseName: prometheus-operator-crds
+    includeCRDs: true
+patches:
+  - target:
+      kind: CustomResourceDefinition
+      name: '.*[.]monitoring[.]coreos[.]com'
+    patch: |-
+      apiVersion: apiextensions.k8s.io/v1
+      kind: CustomResourceDefinition
+      metadata:
+        name: ignored
+        annotations:
+          argocd.argoproj.io/sync-wave: "-2"
+          argocd.argoproj.io/sync-options: Prune=false,Delete=false

@@ -33,7 +33,6 @@ homelab
   bootstrap configuration and projects
   platform
     longhorn
-    prometheus-operator-crds
     prometheus-stack
     Grafana resources, issuer and ingress configuration
   applications (ApplicationSet)

@@ -14,12 +14,22 @@ Embedded Grafana is disabled. The parent `platform` Application renders `platfor
 
 ## CRD ownership
 
-The separate `prometheus-operator-crds` Application supplies monitoring CRDs.
-Keep CRD installation disabled in the stack and verify these APIs are
-established before deploying consumers, including the Longhorn ServiceMonitor.
+The platform project exposes one prometheus-stack Application. The stack/
+directory renders kube-prometheus-stack with embedded CRDs and Grafana disabled,
+plus the separately pinned prometheus-operator-crds chart. Its ten CRDs have
+sync wave -2 and Prune=false,Delete=false. Review schema upgrades separately.
+Confirm all ten are Established before relying on monitoring consumers.
 
-- ServiceMonitor / PodMonitor CRDs
-- PrometheusRule CRDs
+Longhorn installs without monitoring APIs. This Application owns the
+ServiceMonitor in longhorn-system outside the monitoring namespace transform.
+CI compares it with the enabled Longhorn chart output. When upgrading Longhorn,
+refresh the monitor from the pinned chart and keep its release label.
+
+For a new cluster, prepare the Longhorn namespace and storage before starting
+the stack. Check bound volumes, operator readiness and Longhorn scrape targets.
+For ownership rollback, pause automated sync on both sides, restore the previous
+definitions without pruning, transfer tracking back and verify resource UIDs
+and scrape health before restoring automation. Never delete CRDs for handover.
 
 ## Storage
 
