@@ -8,7 +8,9 @@ from validate import ManifestLoader, check_schema, check_version
 
 class ValidationTests(unittest.TestCase):
     def test_revision_policy(self):
-        for source in ({"targetRevision": "HEAD"},
+        check_version({"version": "v1.20.2"})
+        for source in ({"version": "v1.20.*"},
+                       {"targetRevision": "HEAD"},
                        {"chart": "external-dns", "targetRevision": "1.*"},
                        {"version": None}):
             with self.subTest(source=source), self.assertRaises(ValueError):

@@ -1,20 +1,21 @@
 # Argo CD application inventory
 
-The five Applications below are declared in Git. Labels support filtering.
+The six Applications below are declared in Git. Labels support filtering.
 Projects govern permissions. A category has no effect on network access.
 
 | Application | Category | Layer | Source and ownership |
 |---|---|---|---|
 | homelab | bootstrap | bootstrap | `bootstrap/argocd` declares itself, platform, both custom projects, the workload generator and `argocd-cm` |
-| platform | bootstrap | platform | `platform/` declares three child Applications, the issuer, Argo CD server parameters, and Argo CD ingress and certificate |
+| platform | bootstrap | platform | `platform/` declares four child Applications, Argo CD server parameters, and Argo CD ingress and certificate |
+| cert-manager | security | platform | `platform/cert-manager/` renders the pinned chart, six protected CRDs and ClusterIssuer |
 | grafana | observability | platform | `platform/observability/grafana/` renders chart `12.7.1`, its PVC, ingress and RBAC |
 | longhorn | storage | platform | Longhorn chart `1.12.0` with Git values, ingress and certificate from `platform/longhorn/` |
 | prometheus-stack | observability | platform | `platform/observability/prometheus/` renders stack `87.3.0`, protected CRDs `30.0.0`, the monitoring namespace and Longhorn ServiceMonitor |
 
 Filter Applications using `homelab.watworld.uk/category=observability` for
 Grafana and the monitoring stack.
-Use `homelab.watworld.uk/layer=platform` for the parent and its three children.
-All five share `app.kubernetes.io/part-of=homelab`.
+Use `homelab.watworld.uk/layer=platform` for the parent and its four children.
+All six share `app.kubernetes.io/part-of=homelab`.
 
 The root uses the default project. Platform and its children use the platform
 project. The applications ApplicationSet generates workload Applications in
@@ -25,8 +26,9 @@ renaming or removing any discovered directory.
 
 ## Bootstrap and recovery checks
 
-1. Verify k3s Traefik, the independent cert-manager Helm release and its CRDs,
-   and an existing Argo CD installation with Kustomize Helm support.
+1. Verify k3s Traefik and Argo CD with Kustomize Helm support. Prepare the
+   [cert-manager prerequisites](../platform/cert-manager/README.md) before
+   certificate consumers. Child Application waves alone cannot ensure readiness.
 2. Prepare the Grafana namespace and [manual credentials](secrets.md).
    Longhorn creates its namespace via CreateNamespace. Its Git source supplies both
    chart values and a Kustomize overlay for ingress and TLS. The parent declares
@@ -44,6 +46,6 @@ renaming or removing any discovered directory.
    Preserve its PVC and cluster RBAC. Require tested recovery before any transfer.
 
 Before publishing metadata changes, compare Application specs with the previous
-revision. After approved reconciliation, verify five healthy, synced Applications,
+revision. After approved reconciliation, verify six healthy, synced Applications,
 the filters above and unchanged PVC identities. Revert only the label additions
 if needed. Keep sync policy and resource ownership unchanged.

@@ -3,6 +3,6 @@ kind: Kustomization
 
 resources:
   - argocd
-  - cluster-issuers
+  - cert-manager/application.yaml
   - longhorn/application.yaml
   - observability

@@ -27,7 +27,7 @@ def check_schema(obj):
 def check_version(source):
     if "chart" in source or "version" in source:
         version = source.get("targetRevision", source.get("version", ""))
-        if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", str(version)):
+        if not re.fullmatch(r"v?[0-9]+\.[0-9]+\.[0-9]+", str(version)):
             raise ValueError(f"Expected exact chart version, got {version}")
     elif source.get("targetRevision") != "main":
         raise ValueError("Git sources must track main")
@@ -39,6 +39,7 @@ CATEGORY = "homelab.watworld.uk/category"
 LAYER = "homelab.watworld.uk/layer"
 PART = "app.kubernetes.io/part-of"
 EXPECTED = {
+    "cert-manager": "security",
     "homelab": "bootstrap", "platform": "bootstrap", "longhorn": "storage",
     "grafana": "observability", "prometheus-stack": "observability",
 }
@@ -61,6 +62,7 @@ def check_labels(meta, category, layer):
 def validate(root):
     owners = {}
     monitoring_crds = set()
+    certificate_crds = set()
     monitors = []
     expected_monitor = []
     apps = {}
@@ -95,6 +97,18 @@ def validate(root):
                         not {"Prune=false", "Delete=false"} <= options):
                     raise ValueError(f"Check monitoring CRD ownership and protection: {key}")
                 monitoring_crds.add(meta["name"])
+            if obj["kind"] == "CustomResourceDefinition" and meta["name"].endswith(".cert-manager.io"):
+                annotations = meta.get("annotations", {})
+                if (owner != "cert-manager" or annotations.get("helm.sh/resource-policy") != "keep" or
+                        annotations.get("argocd.argoproj.io/sync-wave") != "-2" or
+                        annotations.get("argocd.argoproj.io/sync-options") != "Prune=false,Delete=false"):
+                    raise ValueError(f"Check certificate CRD ownership and protection: {key}")
+                certificate_crds.add(meta["name"])
+            if obj["kind"] == "ClusterIssuer":
+                annotations = meta.get("annotations", {})
+                if (owner != "cert-manager" or annotations.get("argocd.argoproj.io/sync-wave") != "1" or
+                        annotations.get("argocd.argoproj.io/sync-options") != "Prune=false,Delete=false"):
+                    raise ValueError("Check issuer ownership, ordering and protection")
             if obj["kind"] == "ServiceMonitor" and meta["name"] == "longhorn-prometheus-servicemonitor":
                 if owner != "prometheus-stack":
                     raise ValueError("Longhorn monitoring must be owned by prometheus-stack")
@@ -147,6 +161,9 @@ def validate(root):
     for group, kind in (("networking.k8s.io", "Ingress"), ("cert-manager.io", "Certificate")):
         if owners.get((group, kind, "longhorn-system", "longhorn")) != "longhorn":
             raise ValueError(f"Longhorn must own its {kind}")
+    if (len(certificate_crds) != 6 or
+            owners.get(("cert-manager.io", "ClusterIssuer", "", "letsencrypt-cloudflare")) != "cert-manager"):
+        raise ValueError("Review cert-manager APIs and issuer")
     if len(monitoring_crds) != 10:
         raise ValueError("Review the monitoring CRD inventory")
     if len(monitors) != 1 or monitors != expected_monitor:
