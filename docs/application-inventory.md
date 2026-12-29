@@ -1,12 +1,11 @@
 # Argo CD application inventory
 
-The six Applications below are declared in Git. Labels support filtering.
+The five Applications below are declared in Git. Labels support filtering.
 Projects govern permissions. A category has no effect on network access.
 
 | Application | Category | Layer | Source and ownership |
 |---|---|---|---|
-| homelab | bootstrap | bootstrap | `bootstrap/argocd` declares itself, platform, both custom projects, the workload generator, `argocd-cm`, server parameters, ingress and certificate |
-| platform | bootstrap | platform | `platform/` declares four child Applications |
+| homelab | bootstrap | bootstrap | `bootstrap/argocd` declares itself, four platform Applications, both custom projects, the workload generator, `argocd-cm`, server parameters, ingress and certificate |
 | cert-manager | security | platform | `platform/cert-manager/` renders the pinned chart, six protected CRDs and ClusterIssuer |
 | grafana | observability | platform | `platform/observability/grafana/` renders chart `12.7.1`, its PVC, ingress and RBAC |
 | longhorn | storage | platform | Longhorn chart `1.12.0` with Git values, ingress and certificate from `platform/longhorn/` |
@@ -14,10 +13,10 @@ Projects govern permissions. A category has no effect on network access.
 
 Filter Applications using `homelab.watworld.uk/category=observability` for
 Grafana and the monitoring stack.
-Use `homelab.watworld.uk/layer=platform` for the parent and its four children.
-All six share `app.kubernetes.io/part-of=homelab`.
+Use `homelab.watworld.uk/layer=platform` for all four platform services.
+All five share `app.kubernetes.io/part-of=homelab`.
 
-The root uses the default project. Platform and its children use the platform
+The root uses the default project. The four services use the platform
 project. The applications ApplicationSet generates workload Applications in
 the applications project with category `workloads` and layer `applications`.
 Names and namespaces come from directory names. No workload directories are
@@ -29,7 +28,8 @@ renaming or removing any discovered directory.
 1. Verify k3s Traefik and Argo CD with Kustomize Helm support. Prepare the
    [cert-manager prerequisites](../platform/cert-manager/README.md) before
    certificate consumers. Child Application waves alone cannot ensure readiness.
-   The root now includes a Certificate in `bootstrap/argocd/server/`. On a
+   The root includes `../../platform` directly. Projects and `argocd-cm` use
+   wave -2 before cert-manager at -1 and other children at 0. It also includes a Certificate in `bootstrap/argocd/server/`. On a
    blank cluster, stage the platform project and cert-manager Application
    with Helm rendering enabled before reconciling the full root. Wait for the
    certificate API, webhook and issuer. Test this sequence on a disposable
@@ -51,6 +51,6 @@ renaming or removing any discovered directory.
    Preserve its PVC and cluster RBAC. Require tested recovery before any transfer.
 
 Before publishing metadata changes, compare Application specs with the previous
-revision. After approved reconciliation, verify six healthy, synced Applications,
+revision. After approved reconciliation, verify five healthy, synced Applications,
 the filters above and unchanged PVC identities. Revert only the label additions
 if needed. Keep sync policy and resource ownership unchanged.

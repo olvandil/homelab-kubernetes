@@ -40,7 +40,7 @@ LAYER = "homelab.watworld.uk/layer"
 PART = "app.kubernetes.io/part-of"
 EXPECTED = {
     "cert-manager": "security",
-    "homelab": "bootstrap", "platform": "bootstrap", "longhorn": "storage",
+    "homelab": "bootstrap", "longhorn": "storage",
     "grafana": "observability", "prometheus-stack": "observability",
 }
 
@@ -120,8 +120,16 @@ def validate(root):
     for path in root.rglob("kustomization.yaml"):
         for chart in yaml.safe_load(path.read_bytes()).get("helmCharts", []):
             check_version({"version": chart.get("version")})
-    record("homelab", build("bootstrap/argocd"))
-    record("platform", build(apps["platform"]["spec"]["source"]["path"]))
+    bootstrap = build("bootstrap/argocd")
+    record("homelab", bootstrap)
+    prerequisites = {("AppProject", "platform"), ("AppProject", "applications"),
+                     ("ConfigMap", "argocd-cm")}
+    waves = {(obj["kind"], obj["metadata"]["name"]):
+             int(obj["metadata"].get("annotations", {}).get("argocd.argoproj.io/sync-wave", 0))
+             for obj in bootstrap}
+    if not prerequisites <= waves.keys() or max(waves[k] for k in prerequisites) >= min(
+            wave for (kind, name), wave in waves.items() if kind in ("Application", "ApplicationSet")):
+        raise ValueError("Bootstrap projects and settings must precede Applications")
     for group, kind, name in (("v1", "ConfigMap", "argocd-cmd-params-cm"),
                               ("networking.k8s.io", "Ingress", "argocd-server"),
                               ("cert-manager.io", "Certificate", "argocd")):
@@ -132,7 +140,9 @@ def validate(root):
     check_labels(template[0], "workloads", "applications")
     for name, obj in apps.items():
         check_labels(obj["metadata"], EXPECTED[name], "bootstrap" if name == "homelab" else "platform")
-        if name in ("homelab", "platform"):
+        if obj["spec"]["project"] != ("default" if name == "homelab" else "platform"):
+            raise ValueError(f"Unexpected project for {name}")
+        if name == "homelab":
             continue
         spec = obj["spec"]
         sources = spec.get("sources") or [spec["source"]]

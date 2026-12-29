@@ -31,11 +31,10 @@ The cluster follows a GitOps model using ArgoCD.
 ```text
 homelab
   bootstrap configuration, projects, Argo CD server parameters, ingress and certificate
-  platform
-    longhorn
-    prometheus-stack
-    grafana
-    cert-manager (including the ClusterIssuer)
+  longhorn
+  prometheus-stack
+  grafana
+  cert-manager (including the ClusterIssuer)
   applications (ApplicationSet)
     one Application per applications/* directory
 ```

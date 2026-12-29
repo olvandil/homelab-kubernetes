@@ -12,7 +12,7 @@ Grafana uses Longhorn for persistent storage and is routed through Traefik with 
 
 ## Deployment
 
-The `platform` parent declares `grafana` via `../grafana-application.yaml`. The `grafana` Application owns the chart resources, PVC, ingress and cluster RBAC. Create the namespace and admin Secret before initial reconciliation.
+The `homelab` root declares `grafana` via `../grafana-application.yaml`. The `grafana` Application owns the chart resources, PVC, ingress and cluster RBAC. Create the namespace and admin Secret before initial reconciliation.
 
 The Grafana Helm chart is rendered using Kustomize:
 
