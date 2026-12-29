@@ -21,14 +21,12 @@ spec:
     - repoURL: https://github.com/olvandil/homelab-kubernetes.git
       targetRevision: main
       ref: values
+      path: platform/longhorn
 
   destination:
     server: https://kubernetes.default.svc
     namespace: longhorn-system
 
   syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
     syncOptions:
       - CreateNamespace=true

@@ -133,12 +133,20 @@ def validate(root):
             args.extend(["-f", str(root / path.removeprefix("$values/"))])
         rendered = render(*args)
         record(name, rendered)
+        for extra in sources[1:]:
+            if extra.get("path"):
+                if extra["repoURL"] != REPO:
+                    raise ValueError("Cannot validate an external Git overlay locally")
+                record(name, build(extra["path"]))
         if name == "longhorn":
             # Compare the transferred monitor against the same pinned chart.
             expected_monitor = [obj for obj in render(*args, "--set", "metrics.serviceMonitor.enabled=true")
                                 if obj["kind"] == "ServiceMonitor"]
     if owners.get(("v1", "PersistentVolumeClaim", "grafana", "grafana")) != "grafana":
         raise ValueError("The Grafana Application must own its existing PVC")
+    for group, kind in (("networking.k8s.io", "Ingress"), ("cert-manager.io", "Certificate")):
+        if owners.get((group, kind, "longhorn-system", "longhorn")) != "longhorn":
+            raise ValueError(f"Longhorn must own its {kind}")
     if len(monitoring_crds) != 10:
         raise ValueError("Review the monitoring CRD inventory")
     if len(monitors) != 1 or monitors != expected_monitor:

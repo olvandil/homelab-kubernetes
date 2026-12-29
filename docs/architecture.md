@@ -35,7 +35,7 @@ homelab
     longhorn
     prometheus-stack
     grafana
-    issuer, Argo CD parameters and shared ingress configuration
+    issuer, Argo CD parameters, ingress and certificate
   applications (ApplicationSet)
     one Application per applications/* directory
 ```

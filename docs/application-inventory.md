@@ -6,9 +6,9 @@ Projects govern permissions. A category has no effect on network access.
 | Application | Category | Layer | Source and ownership |
 |---|---|---|---|
 | homelab | bootstrap | bootstrap | `bootstrap/argocd` declares itself, platform, both custom projects, the workload generator and `argocd-cm` |
-| platform | bootstrap | platform | `platform/` declares three child Applications, the issuer, Argo CD server parameters, and Argo CD and Longhorn ingress and certificates |
+| platform | bootstrap | platform | `platform/` declares three child Applications, the issuer, Argo CD server parameters, and Argo CD ingress and certificate |
 | grafana | observability | platform | `platform/observability/grafana/` renders chart `12.7.1`, its PVC, ingress and RBAC |
-| longhorn | storage | platform | Longhorn chart `1.12.0` with Git values from `platform/longhorn/` |
+| longhorn | storage | platform | Longhorn chart `1.12.0` with Git values, ingress and certificate from `platform/longhorn/` |
 | prometheus-stack | observability | platform | `platform/observability/prometheus/` renders stack `87.3.0`, protected CRDs `30.0.0`, the monitoring namespace and Longhorn ServiceMonitor |
 
 Filter Applications using `homelab.watworld.uk/category=observability` for
@@ -28,7 +28,14 @@ renaming or removing any discovered directory.
 1. Verify k3s Traefik, the independent cert-manager Helm release and its CRDs,
    and an existing Argo CD installation with Kustomize Helm support.
 2. Prepare the Grafana namespace and [manual credentials](secrets.md).
-   Verify the Longhorn namespace before applying parent-owned ingress resources.
+   Longhorn creates its namespace via CreateNamespace. Its Git source supplies both
+   chart values and a Kustomize overlay for ingress and TLS. The parent declares
+   only the Longhorn Application. Keep application.yaml out of the overlay.
+   Verify the Certificate CRD is Established before syncing Longhorn. Verify
+   the ClusterIssuer and its credential before expecting a Ready certificate.
+   Test storage provisioning separately from HTTPS and confirm both before
+   considering bootstrap complete. The Longhorn ServiceMonitor remains in
+   prometheus-stack to avoid a monitoring dependency during storage setup.
 3. Check that monitoring CRDs are Established before the stack and Longhorn
    ServiceMonitor reconcile. Wave -2 orders the CRDs inside prometheus-stack.
    Check Longhorn storage readiness separately.
