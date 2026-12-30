@@ -1,8 +1,8 @@
 # Kubernetes roadmap
 
-## Phase 2 ownership and policy
+## Phase 2 - Ownership and policy (complete)
 
-The live migration is complete. Milestone 5 remains open for an isolated rebuild in Phase 4.
+The live migration and policy review are complete. The isolated rebuild moved to Phase 4.
 
 | Milestone | Outcome |
 |---|---|
@@ -20,7 +20,7 @@ On 30 December 2026 the three live project specs matched Git. All five Applicati
 
 Keep direct Kubernetes access and private pre-change project specs. If a project blocks reconciliation, restore the affected spec through Kubernetes if necessary, then reconcile the matching reviewed Git correction. The default project has prune and delete protection. Removing its file alone will leave the policy in place. Avoid deleting projects, Applications or CRDs. Refresh and check conditions, unexpected pruning, certificates and volume identities.
 
-## Milestone 5 in Phase 4
+## Phase 4 - Milestone 5 cold-start rehearsal (pending)
 
 Phase 3 must first deliver repeatable disposable guests, verified SSH and inventory for Ansible. Run this test before adopting automation on existing hosts or starting Phase 5 network failover work.
 
