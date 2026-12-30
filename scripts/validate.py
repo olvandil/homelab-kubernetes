@@ -159,7 +159,14 @@ def validate(root):
                 "monitoring", "longhorn-system", "grafana", "cert-manager", "kube-system"
             } for d in platform["destinations"]) or "*" in str(platform)):
         raise ValueError("Review platform access")
+    default = policies["default"]
+    if (default["sourceRepos"] != [REPO] or default.get("clusterResourceWhitelist") or
+            default["destinations"] != [{"namespace": "argocd", "server": LOCAL}] or
+            "*" in str(default)):
+        raise ValueError("Review root access")
     record("homelab", bootstrap)
+    for resource in bootstrap:
+        check_access(default, apps["homelab"], resource)
     workload = next(obj["spec"] for obj in bootstrap
                     if obj["kind"] == "AppProject" and obj["metadata"]["name"] == "applications")
     if (workload.get("sourceRepos") != [REPO] or workload.get("destinations") or
@@ -171,7 +178,7 @@ def validate(root):
     if (generator["project"] != "applications" or generator["source"]["repoURL"] != REPO or
             "CreateNamespace=true" in generator.get("syncPolicy", {}).get("syncOptions", [])):
         raise ValueError("Workloads must use the restricted project and existing namespaces")
-    prerequisites = {("AppProject", "platform"), ("AppProject", "applications"),
+    prerequisites = {("AppProject", "default"), ("AppProject", "platform"), ("AppProject", "applications"),
                      ("ConfigMap", "argocd-cm")}
     waves = {(obj["kind"], obj["metadata"]["name"]):
              int(obj["metadata"].get("annotations", {}).get("argocd.argoproj.io/sync-wave", 0))

@@ -5,6 +5,7 @@ resources:
   - app-of-apps.yaml
   - ../../platform
   - appset-applications.yaml
+  - project-default.yaml
   - project-platform.yaml
   - project-applications.yaml
   - argocd-cm.yaml
