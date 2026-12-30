@@ -36,8 +36,9 @@ Example:
 |----------|-------------|
 | argocd.watworld.uk | Traefik |
 | grafana.watworld.uk | Traefik |
+| longhorn.watworld.uk | Traefik |
 
-Existing applications continue to resolve to Nginx Proxy Manager until they are migrated.
+NGINX remains a separate public path. The internal wildcard under apps.watworld.uk points at a planned VIP. Keep the three working overrides and existing WAN forwarding unchanged during bootstrap.
 
 ---
 
@@ -98,4 +99,4 @@ This approach minimises disruption while allowing both platforms to coexist duri
 - Automate Kubernetes secrets using SOPS or External Secrets Operator.
 - Keep existing overrides until the internal wildcard reaches a tested ingress VIP. Verify routing, access and TLS before switching names. Preserve Cloudflare DNS-01.
 - Introduce a highly available ingress endpoint using a dedicated virtual IP.
-- Remove Nginx Proxy Manager once all applications have migrated to Kubernetes.
+- Review NGINX separately if its public services migrate.

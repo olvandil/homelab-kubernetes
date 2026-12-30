@@ -1,5 +1,7 @@
 # Secrets Management
 
+For the [cold-start rehearsal](roadmap.md), supply isolated DNS-01 and Grafana admin credentials outside Git. ExternalDNS is retired. Never reuse its token.
+
 ## Overview
 
 Kubernetes Secrets are used to store sensitive configuration required by platform components and applications.

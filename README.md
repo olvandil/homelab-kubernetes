@@ -61,17 +61,16 @@ See [Architecture](docs/architecture.md) and
 
 The `platform/` directory currently contains configuration for:
 
-- Argo CD
-- Cluster issuers
+- cert-manager and its ClusterIssuer
 - Longhorn
 - Observability
 
 ## Application ownership
 
-See the [Application inventory](docs/application-inventory.md) for the six
+See the [Application inventory](docs/application-inventory.md) for the five
 Applications, label filters and installation prerequisites. The root configures
-an existing Argo CD installation. k3s supplies Traefik and a separate Helm
-release supplies cert-manager.
+an existing Argo CD installation. k3s supplies Traefik and the cert-manager Application owns the controller and issuer.
+See the [roadmap](docs/roadmap.md) for the remaining cold-start test.
 
 ## GitOps Workflow
 
@@ -129,7 +128,7 @@ direction.
 - Prometheus and Grafana observability
 - Internal DNS resolution through OPNsense Unbound
 
-### In Progress
+### In progress and planned
 
 - Reusable Terraform virtual-machine provisioning
 - Ansible operating-system configuration and k3s bootstrap
@@ -158,7 +157,7 @@ Run `python scripts/validate.py` from the repository root with Python 3.12,
 dependencies from `pip install -r scripts/requirements.txt`, kubectl v1.36.2 and Helm v4.2.2. GitHub Actions runs the same
 check for pull requests and pushes to main. No cluster credentials are required.
 The script downloads charts in temporary directories, checks Application labels,
-detects duplicate rendered identities and checks monitoring CRD ownership.
+checks project policies and chart sources, detects duplicate rendered identities and checks monitoring CRD ownership.
 CI requires exact chart versions and Git revision `main`. It validates built-in
 resources against strict Kubernetes 1.35 schemas. Argo CD, cert-manager and
 monitoring custom resources have separate APIs and are excluded from schema

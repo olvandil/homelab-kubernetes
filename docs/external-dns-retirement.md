@@ -1,6 +1,6 @@
 # Retiring ExternalDNS for private ingress
 
-The controller has been removed from Git. The steps below document the retirement procedure and rollback.
+Retirement completed in Phase 2. The controller, obsolete public records and dedicated token were removed. Preserve the separate cert-manager DNS-01 credential. The steps below document the retirement procedure and rollback.
 
 Obtain separate approval for each live change. Keep the existing
 Unbound overrides, wildcard, public proxy routes and cert-manager DNS-01

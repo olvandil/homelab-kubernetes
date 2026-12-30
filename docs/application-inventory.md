@@ -5,7 +5,7 @@ Open Application details to see the Purpose field. Projects govern permissions. 
 
 | Application | Category | Layer | Source and ownership |
 |---|---|---|---|
-| homelab | bootstrap | bootstrap | `bootstrap/argocd` declares itself, four platform Applications, both custom projects, the workload generator, `argocd-cm`, server parameters, ingress and certificate |
+| homelab | bootstrap | bootstrap | `bootstrap/argocd` declares itself, four platform Applications, all three projects, the workload generator, `argocd-cm`, server parameters, ingress and certificate |
 | cert-manager | security | platform | `platform/cert-manager/` renders the pinned chart, six protected CRDs and ClusterIssuer |
 | grafana | observability | platform | `platform/observability/grafana/` renders chart `12.7.1`, its PVC, ingress and RBAC |
 | longhorn | storage | platform | Longhorn chart `1.12.0` with Git values, ingress and certificate from `platform/longhorn/` |
@@ -22,6 +22,14 @@ the applications project with category `workloads` and layer `applications`.
 Names and namespaces come from directory names. No workload directories are
 tracked. Redis under examples is excluded. Review deletion effects before
 renaming or removing any discovered directory.
+
+## Project boundaries
+
+- [default](../bootstrap/argocd/project-default.yaml) accepts this Git repository and the local argocd namespace. It allows ConfigMap, Application, ApplicationSet, AppProject, Certificate and Ingress. No cluster kinds are allowed. Treat bootstrap changes as administrative because the root can modify projects and Applications.
+- [platform](../bootstrap/argocd/project-platform.yaml) accepts this repository and the Longhorn chart repository. Local destinations are cert-manager, grafana, longhorn-system, monitoring and kube-system. The last covers leader election permissions and CoreDNS monitoring. The shared kind lists include cluster RBAC, CRDs and hooks. Review them before chart upgrades. CI also checks chart URLs fetched indirectly by Kustomize.
+- [applications](../bootstrap/argocd/project-applications.yaml) is closed pending the first workload. Project policy supplements Kubernetes RBAC and network controls. Services in the same project share permissions.
+
+See the [roadmap](roadmap.md) for recovery and bootstrap sequencing.
 
 ## Workload onboarding
 
@@ -41,7 +49,7 @@ Verify the generated Application can sync only its intended resources.
    certificate consumers. Child Application waves alone cannot ensure readiness.
    The root includes `../../platform` directly. Projects and `argocd-cm` use
    wave -2 before cert-manager at -1 and other children at 0. It also includes a Certificate in `bootstrap/argocd/server/`. On a
-   blank cluster, stage the platform project and cert-manager Application
+   blank cluster, stage all projects and cert-manager Application
    with Helm rendering enabled before reconciling the full root. Wait for the
    certificate API, webhook and issuer. Test this sequence on a disposable
    cluster before relying on it. Keep direct Kubernetes access for recovery.

@@ -15,7 +15,7 @@ The cluster follows a GitOps model using ArgoCD.
 | GitOps reconciliation | ArgoCD |
 | Ingress routing | Traefik |
 | TLS certificates | cert-manager |
-| DNS provider | Cloudflare |
+| Public DNS and DNS-01 | Cloudflare |
 | Internal DNS | OPNsense Unbound |
 
 ## Repositories
@@ -42,7 +42,7 @@ homelab
 See the [Application inventory](application-inventory.md) for ownership and
 bootstrap dependencies. Terraform provisions machines. The planned Ansible
 workflow will prepare hosts, bootstrap k3s and install Argo CD before handing
-reconciliation to the root Application.
+reconciliation to the root Application. The platform directory is included by the root. Only the platform project remains from the intermediate grouping. See the [Phase 4 bootstrap gate](roadmap.md).
 
 ## Ingress
 
