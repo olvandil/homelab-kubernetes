@@ -8,6 +8,9 @@ metadata:
     homelab.watworld.uk/layer: platform
     app.kubernetes.io/part-of: homelab
 spec:
+  info:
+    - name: Purpose
+      value: Displays dashboards backed by Prometheus metrics.
   project: platform
   source:
     repoURL: https://github.com/olvandil/homelab-kubernetes.git

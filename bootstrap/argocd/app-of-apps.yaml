@@ -8,6 +8,9 @@ metadata:
     homelab.watworld.uk/layer: bootstrap
     app.kubernetes.io/part-of: homelab
 spec:
+  info:
+    - name: Purpose
+      value: Bootstraps Argo CD projects, platform services and workload discovery.
   project: default
   source:
     repoURL: https://github.com/olvandil/homelab-kubernetes.git

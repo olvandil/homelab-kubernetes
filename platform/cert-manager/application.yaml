@@ -10,6 +10,9 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
 spec:
+  info:
+    - name: Purpose
+      value: Issues and renews TLS certificates through the Cloudflare DNS-01 issuer.
   project: platform
   source:
     repoURL: https://github.com/olvandil/homelab-kubernetes.git

@@ -10,6 +10,9 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "0"
 spec:
+  info:
+    - name: Purpose
+      value: Collects metrics and manages monitoring rules and alerts.
   project: platform
 
   source:
