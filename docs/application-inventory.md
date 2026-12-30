@@ -1,7 +1,7 @@
 # Argo CD application inventory
 
 The five Applications below are declared in Git. Labels support filtering.
-Projects govern permissions. A category has no effect on network access.
+Open Application details to see the Purpose field. Projects govern permissions. A category has no effect on network access.
 
 | Application | Category | Layer | Source and ownership |
 |---|---|---|---|
@@ -22,6 +22,17 @@ the applications project with category `workloads` and layer `applications`.
 Names and namespaces come from directory names. No workload directories are
 tracked. Redis under examples is excluded. Review deletion effects before
 renaming or removing any discovered directory.
+
+## Workload onboarding
+
+The applications project accepts only this Git repository. It currently has no
+destinations and denies both cluster and namespaced resources. The generator
+still watches `applications/*`. Before adding the first directory, provision a
+dedicated namespace outside the workload project. Review and update the CI
+policy test, allow that exact namespace on the local cluster and replace the
+namespaced deny-all rule with an explicit allowlist of required kinds. Keep
+cluster resources and Argo CD administration out of workload manifests.
+Verify the generated Application can sync only its intended resources.
 
 ## Bootstrap and recovery checks
 

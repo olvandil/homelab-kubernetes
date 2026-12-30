@@ -9,13 +9,9 @@ spec:
   description: Homelab application workloads
   sourceRepos:
     - https://github.com/olvandil/homelab-kubernetes.git
-    - '*'
-  destinations:
-    - namespace: '*'
-      server: https://kubernetes.default.svc
-  clusterResourceWhitelist:
-    - group: '*'
-      kind: '*'
-  namespaceResourceWhitelist:
+  # Approve explicit namespaces and namespaced kinds with the first workload.
+  destinations: []
+  clusterResourceWhitelist: []
+  namespaceResourceBlacklist:
     - group: '*'
       kind: '*'

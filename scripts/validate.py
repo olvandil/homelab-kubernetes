@@ -122,6 +122,17 @@ def validate(root):
             check_version({"version": chart.get("version")})
     bootstrap = build("bootstrap/argocd")
     record("homelab", bootstrap)
+    workload = next(obj["spec"] for obj in bootstrap
+                    if obj["kind"] == "AppProject" and obj["metadata"]["name"] == "applications")
+    if (workload.get("sourceRepos") != [REPO] or workload.get("destinations") or
+            workload.get("clusterResourceWhitelist") or
+            workload.get("namespaceResourceBlacklist") != [{"group": "*", "kind": "*"}]):
+        raise ValueError("Review workload permissions before enabling deployment")
+    generator = next(obj["spec"]["template"]["spec"] for obj in bootstrap
+                     if obj["kind"] == "ApplicationSet" and obj["metadata"]["name"] == "applications")
+    if (generator["project"] != "applications" or generator["source"]["repoURL"] != REPO or
+            "CreateNamespace=true" in generator.get("syncPolicy", {}).get("syncOptions", [])):
+        raise ValueError("Workloads must use the restricted project and existing namespaces")
     prerequisites = {("AppProject", "platform"), ("AppProject", "applications"),
                      ("ConfigMap", "argocd-cm")}
     waves = {(obj["kind"], obj["metadata"]["name"]):
