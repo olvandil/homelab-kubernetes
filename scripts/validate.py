@@ -59,6 +59,33 @@ def check_labels(meta, category, layer):
         raise ValueError(f"Unexpected labels on {meta['name']}")
 
 
+LOCAL = "https://kubernetes.default.svc"
+CHART_REPOS = {
+    "grafana": "https://grafana-community.github.io/helm-charts",
+    "cert-manager": "https://charts.jetstack.io",
+    "kube-prometheus-stack": "https://prometheus-community.github.io/helm-charts",
+    "prometheus-operator-crds": "https://prometheus-community.github.io/helm-charts",
+}
+
+
+def check_access(policy, app, obj=None):
+    spec = app["spec"]
+    if spec["destination"] not in policy["destinations"]:
+        raise ValueError(f"Destination denied: {spec['destination']}")
+    for src in spec.get("sources") or [spec["source"]]:
+        if src["repoURL"] not in policy["sourceRepos"]:
+            raise ValueError(f"Repository denied: {src['repoURL']}")
+    if obj is None:
+        return
+    rule = {"group": obj["apiVersion"].rpartition("/")[0], "kind": obj["kind"]}
+    namespace = obj["metadata"].get("namespace")
+    if not namespace and rule in policy.get("clusterResourceWhitelist", []):
+        return
+    target = {"server": LOCAL, "namespace": namespace or spec["destination"]["namespace"]}
+    if target not in policy["destinations"] or rule not in policy["namespaceResourceWhitelist"]:
+        raise ValueError(f"Project denied {rule} in {target}")
+
+
 def validate(root):
     owners = {}
     monitoring_crds = set()
@@ -73,6 +100,8 @@ def validate(root):
             raise ValueError(f"Empty render for {owner}")
         print(owner, len(objects), flush=True)
         for obj in objects:
+            if owner in EXPECTED and owner != "homelab":
+                check_access(policies[apps[owner]["spec"]["project"]], apps[owner], obj)
             meta = obj["metadata"]
             key = (obj["apiVersion"].split("/")[0], obj["kind"],
                    meta.get("namespace", ""), meta["name"])
@@ -120,7 +149,16 @@ def validate(root):
     for path in root.rglob("kustomization.yaml"):
         for chart in yaml.safe_load(path.read_bytes()).get("helmCharts", []):
             check_version({"version": chart.get("version")})
+            if chart.get("name") not in CHART_REPOS or chart.get("repo") != CHART_REPOS[chart["name"]]:
+                raise ValueError(f"Unapproved chart source in {path}")
     bootstrap = build("bootstrap/argocd")
+    policies = {o["metadata"]["name"]: o["spec"] for o in bootstrap if o["kind"] == "AppProject"}
+    platform = policies["platform"]
+    if (set(platform["sourceRepos"]) != {REPO, "https://charts.longhorn.io"} or
+            any(d["server"] != LOCAL or d["namespace"] not in {
+                "monitoring", "longhorn-system", "grafana", "cert-manager", "kube-system"
+            } for d in platform["destinations"]) or "*" in str(platform)):
+        raise ValueError("Review platform access")
     record("homelab", bootstrap)
     workload = next(obj["spec"] for obj in bootstrap
                     if obj["kind"] == "AppProject" and obj["metadata"]["name"] == "applications")
@@ -156,6 +194,7 @@ def validate(root):
         if name == "homelab":
             continue
         spec = obj["spec"]
+        check_access(policies[spec["project"]], obj)
         sources = spec.get("sources") or [spec["source"]]
         source = sources[0]
         if source["repoURL"] == REPO:
